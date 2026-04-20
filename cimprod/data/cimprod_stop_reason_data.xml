@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <!-- ======================= Motifs d'Arret ======================= -->
+
+        <record id="stop_reason_ap" model="cimprod.stop.reason">
+            <field name="code">AP</field>
+            <field name="name">Arret Planifie</field>
+            <field name="name_en">Planned Shutdown</field>
+            <field name="category">planned</field>
+            <field name="sequence">10</field>
+        </record>
+
+        <record id="stop_reason_pm" model="cimprod.stop.reason">
+            <field name="code">PM</field>
+            <field name="name">Maintenance Preventive</field>
+            <field name="name_en">Preventive Maintenance</field>
+            <field name="category">planned</field>
+            <field name="sequence">20</field>
+        </record>
+
+        <record id="stop_reason_im" model="cimprod.stop.reason">
+            <field name="code">IM</field>
+            <field name="name">Incident Mecanique</field>
+            <field name="name_en">Mechanical Incident</field>
+            <field name="category">unplanned</field>
+            <field name="requires_subtype" eval="True"/>
+            <field name="sequence">30</field>
+        </record>
+
+        <record id="stop_reason_ie" model="cimprod.stop.reason">
+            <field name="code">IE</field>
+            <field name="name">Incident Electrique</field>
+            <field name="name_en">Electrical Incident</field>
+            <field name="category">unplanned</field>
+            <field name="requires_subtype" eval="True"/>
+            <field name="sequence">40</field>
+        </record>
+
+        <record id="stop_reason_eu" model="cimprod.stop.reason">
+            <field name="code">EU</field>
+            <field name="name">Externe - Utilite</field>
+            <field name="name_en">External Utility</field>
+            <field name="category">external</field>
+            <field name="requires_external_desc" eval="True"/>
+            <field name="sequence">100</field>
+        </record>
+
+    </data>
+</odoo>

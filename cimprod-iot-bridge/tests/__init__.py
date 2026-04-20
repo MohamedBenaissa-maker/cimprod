@@ -1,0 +1,2 @@
+"""IoT bridge tests."""
+

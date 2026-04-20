@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <!-- ======================= Chefs de Poste (hr.employee) ======================= -->
+
+        <record id="emp_chef_a_l1" model="hr.employee">
+            <field name="name">Chef Poste A - Ligne 1</field>
+        </record>
+        <record id="emp_chef_b_l1" model="hr.employee">
+            <field name="name">Chef Poste B - Ligne 1</field>
+        </record>
+        <record id="emp_chef_c_l1" model="hr.employee">
+            <field name="name">Chef Poste C - Ligne 1</field>
+        </record>
+        <record id="emp_chef_d_l1" model="hr.employee">
+            <field name="name">Chef Poste D - Ligne 1</field>
+        </record>
+
+        <record id="emp_chef_a_l2" model="hr.employee">
+            <field name="name">Chef Poste A - Ligne 2</field>
+        </record>
+        <record id="emp_chef_b_l2" model="hr.employee">
+            <field name="name">Chef Poste B - Ligne 2</field>
+        </record>
+        <record id="emp_chef_c_l2" model="hr.employee">
+            <field name="name">Chef Poste C - Ligne 2</field>
+        </record>
+        <record id="emp_chef_d_l2" model="hr.employee">
+            <field name="name">Chef Poste D - Ligne 2</field>
+        </record>
+
+        <!-- ======================= Groupes de Rotation (4 per ligne) ======================= -->
+
+        <record id="group_a_l1" model="cimprod.shift.group">
+            <field name="name">Groupe A - Ligne 1</field>
+            <field name="code">A</field>
+            <field name="line_id" ref="line_1"/>
+            <field name="chef_poste_id" ref="emp_chef_a_l1"/>
+        </record>
+
+        <record id="group_b_l1" model="cimprod.shift.group">
+            <field name="name">Groupe B - Ligne 1</field>
+            <field name="code">B</field>
+            <field name="line_id" ref="line_1"/>
+            <field name="chef_poste_id" ref="emp_chef_b_l1"/>
+        </record>
+
+        <record id="group_c_l1" model="cimprod.shift.group">
+            <field name="name">Groupe C - Ligne 1</field>
+            <field name="code">C</field>
+            <field name="line_id" ref="line_1"/>
+            <field name="chef_poste_id" ref="emp_chef_c_l1"/>
+        </record>
+
+        <record id="group_d_l1" model="cimprod.shift.group">
+            <field name="name">Groupe D - Ligne 1</field>
+            <field name="code">D</field>
+            <field name="line_id" ref="line_1"/>
+            <field name="chef_poste_id" ref="emp_chef_d_l1"/>
+        </record>
+
+        <record id="group_a_l2" model="cimprod.shift.group">
+            <field name="name">Groupe A - Ligne 2</field>
+            <field name="code">A</field>
+            <field name="line_id" ref="line_2"/>
+            <field name="chef_poste_id" ref="emp_chef_a_l2"/>
+        </record>
+
+        <record id="group_b_l2" model="cimprod.shift.group">
+            <field name="name">Groupe B - Ligne 2</field>
+            <field name="code">B</field>
+            <field name="line_id" ref="line_2"/>
+            <field name="chef_poste_id" ref="emp_chef_b_l2"/>
+        </record>
+
+        <record id="group_c_l2" model="cimprod.shift.group">
+            <field name="name">Groupe C - Ligne 2</field>
+            <field name="code">C</field>
+            <field name="line_id" ref="line_2"/>
+            <field name="chef_poste_id" ref="emp_chef_c_l2"/>
+        </record>
+
+        <record id="group_d_l2" model="cimprod.shift.group">
+            <field name="name">Groupe D - Ligne 2</field>
+            <field name="code">D</field>
+            <field name="line_id" ref="line_2"/>
+            <field name="chef_poste_id" ref="emp_chef_d_l2"/>
+        </record>
+
+        <!-- ======================= Membres (Chef + role) ======================= -->
+
+        <record id="member_a_l1_leader" model="cimprod.shift.group.member">
+            <field name="group_id" ref="group_a_l1"/>
+            <field name="employee_id" ref="emp_chef_a_l1"/>
+            <field name="role">leader</field>
+        </record>
+
+        <record id="member_a_l2_leader" model="cimprod.shift.group.member">
+            <field name="group_id" ref="group_a_l2"/>
+            <field name="employee_id" ref="emp_chef_a_l2"/>
+            <field name="role">leader</field>
+        </record>
+
+        <!-- ======================= Rotation anchor ======================= -->
+
+        <record id="rotation_anchor_date" model="ir.config_parameter">
+            <field name="key">cimprod.rotation.anchor_date</field>
+            <field name="value">2024-01-01</field>
+        </record>
+
+        <record id="rotation_anchor_map" model="ir.config_parameter">
+            <field name="key">cimprod.rotation.anchor_map</field>
+            <field name="value">{"A":0,"B":1,"C":2,"D":3}</field>
+        </record>
+
+    </data>
+</odoo>

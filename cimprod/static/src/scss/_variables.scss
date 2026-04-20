@@ -1,0 +1,45 @@
+// CIMPROD Color Palette (Cement Industry)
+$cement-gray-dark: #0F1115;
+$cement-gray-medium: #161A22;
+$cement-gray-light: #232733;
+$cement-gray-text: #E8ECF2;
+$cement-gray-text-secondary: #9AA3B2;
+
+// Accent colors
+$cement-orange: #FF6A13; // Primary accent
+$cement-success: #1FD68A;
+$cement-warning: #FFB020;
+$cement-danger: #FF4D4F;
+
+// Typography
+$font-family-primary: 'Inter', 'Segoe UI', sans-serif;
+$font-family-mono: 'JetBrains Mono', 'Courier New', monospace;
+
+// Sizing
+$border-radius-sm: 4px;
+$border-radius-md: 6px;
+$border-radius-lg: 8px;
+
+$spacing-xs: 4px;
+$spacing-sm: 8px;
+$spacing-md: 16px;
+$spacing-lg: 24px;
+$spacing-xl: 32px;
+
+// Transitions
+$transition-fast: 100ms;
+$transition-normal: 150ms;
+$transition-slow: 300ms;
+$easing-default: ease-in-out;
+
+// Shadows (glassmorphism)
+$shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+$shadow-md: 0 4px 6px rgba(0, 0, 0, 0.1);
+$shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.1);
+$shadow-xl: 0 20px 25px rgba(0, 0, 0, 0.15);
+
+// Breakpoints
+$breakpoint-sm: 640px;
+$breakpoint-md: 768px;
+$breakpoint-lg: 1024px;
+$breakpoint-xl: 1280px;

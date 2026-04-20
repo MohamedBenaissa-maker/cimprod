@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <!-- ======================= Postes (3x8h) ======================= -->
+
+        <record id="shift_nuit" model="cimprod.shift">
+            <field name="name">Nuit (22h-06h)</field>
+            <field name="code">N</field>
+            <field name="time_start">22.0</field>
+            <field name="time_end">6.0</field>
+            <field name="duration_h">8.0</field>
+        </record>
+
+        <record id="shift_matin" model="cimprod.shift">
+            <field name="name">Matin (06h-14h)</field>
+            <field name="code">M</field>
+            <field name="time_start">6.0</field>
+            <field name="time_end">14.0</field>
+            <field name="duration_h">8.0</field>
+        </record>
+
+        <record id="shift_apm" model="cimprod.shift">
+            <field name="name">Apres-midi (14h-22h)</field>
+            <field name="code">A</field>
+            <field name="time_start">14.0</field>
+            <field name="time_end">22.0</field>
+            <field name="duration_h">8.0</field>
+        </record>
+
+    </data>
+</odoo>

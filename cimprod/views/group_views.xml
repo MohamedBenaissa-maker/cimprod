@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ═══════════════════════ cimprod.shift.group ═══════════════════════ -->
+
+    <record id="view_shift_group_tree" model="ir.ui.view">
+        <field name="name">cimprod.shift.group.tree</field>
+        <field name="model">cimprod.shift.group</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="name"/>
+                <field name="code"/>
+                <field name="line_id"/>
+                <field name="chef_poste_id"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_shift_group_form" model="ir.ui.view">
+        <field name="name">cimprod.shift.group.form</field>
+        <field name="model">cimprod.shift.group</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" placeholder="Groupe A · Ligne 1"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="code"/>
+                            <field name="line_id"/>
+                        </group>
+                        <group>
+                            <field name="chef_poste_id"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Membres">
+                            <field name="member_ids">
+                                <tree editable="bottom">
+                                    <field name="employee_id"/>
+                                    <field name="role"/>
+                                    <field name="active"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids" widget="mail_followers"/>
+                    <field name="activity_ids" widget="mail_activity"/>
+                    <field name="message_ids" widget="mail_thread"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_shift_group" model="ir.actions.act_window">
+        <field name="name">Groupes de Rotation</field>
+        <field name="res_model">cimprod.shift.group</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <menuitem id="menu_shift_group"
+              name="Groupes de Rotation"
+              parent="menu_cimprod_config"
+              action="action_shift_group"
+              sequence="50"/>
+
+    <!-- ═══════════════════════ cimprod.shift (definition) ═══════════════════════ -->
+
+    <record id="view_shift_def_tree" model="ir.ui.view">
+        <field name="name">cimprod.shift.tree</field>
+        <field name="model">cimprod.shift</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="name"/>
+                <field name="code"/>
+                <field name="time_start"/>
+                <field name="time_end"/>
+                <field name="duration_h"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_shift_def_form" model="ir.ui.view">
+        <field name="name">cimprod.shift.form</field>
+        <field name="model">cimprod.shift</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="code"/>
+                        <field name="time_start"/>
+                        <field name="time_end"/>
+                        <field name="duration_h"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_shift_def" model="ir.actions.act_window">
+        <field name="name">Définition des Postes</field>
+        <field name="res_model">cimprod.shift</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <menuitem id="menu_shift_def"
+              name="Postes (N / M / A)"
+              parent="menu_cimprod_config"
+              action="action_shift_def"
+              sequence="60"/>
+
+    <!-- ═══════════════════════ cimprod.stop.reason ═══════════════════════ -->
+
+    <record id="view_stop_reason_tree" model="ir.ui.view">
+        <field name="name">cimprod.stop.reason.tree</field>
+        <field name="model">cimprod.stop.reason</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="code"/>
+                <field name="name"/>
+                <field name="category"/>
+                <field name="requires_subtype"/>
+                <field name="requires_external_desc"/>
+                <field name="active"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_stop_reason_form" model="ir.ui.view">
+        <field name="name">cimprod.stop.reason.form</field>
+        <field name="model">cimprod.stop.reason</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="code"/>
+                            <field name="name"/>
+                            <field name="category"/>
+                            <field name="active"/>
+                        </group>
+                        <group>
+                            <field name="requires_subtype"/>
+                            <field name="requires_external_desc"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_stop_reason" model="ir.actions.act_window">
+        <field name="name">Motifs d'Arrêt</field>
+        <field name="res_model">cimprod.stop.reason</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <menuitem id="menu_stop_reason"
+              name="Motifs d'Arrêt"
+              parent="menu_cimprod_config"
+              action="action_stop_reason"
+              sequence="70"/>
+
+</odoo>

@@ -1,0 +1,192 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ═══════════════════════ Shift Register Report Template ═══════════════════════ -->
+
+    <template id="daily_report_template">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="reg">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <!-- Header -->
+                        <div class="row" style="margin-bottom: 20px; border-bottom: 2px solid #555;">
+                            <div class="col-xs-8">
+                                <h1>REGISTRE DE POSTE</h1>
+                                <p style="font-size: 12px; margin: 0;">
+                                    Rapport <span t-field="reg.name" />
+                                </p>
+                            </div>
+                            <div class="col-xs-4" style="text-align: right;">
+                                <p style="margin: 0;"><strong>Date:</strong> <span t-field="reg.date" /></p>
+                                <p style="margin: 0;"><strong>Poste:</strong> <span t-field="reg.shift_id.name" /></p>
+                                <p style="margin: 0;"><strong>Ligne:</strong> <span t-field="reg.line_id.name" /></p>
+                            </div>
+                        </div>
+
+                        <!-- Management Section -->
+                        <div class="row" style="margin-bottom: 15px;">
+                            <div class="col-xs-6">
+                                <p style="margin: 0;"><strong>Équipe:</strong> <span t-field="reg.group_id.name" /></p>
+                                <p style="margin: 0;"><strong>Chef de Poste:</strong> <span t-field="reg.chef_poste_id.name" /></p>
+                            </div>
+                            <div class="col-xs-6">
+                                <p style="margin: 0;"><strong>État:</strong> <span t-field="reg.state" /></p>
+                                <p style="margin: 0;"><strong>Opérateurs:</strong>
+                                    <t t-foreach="reg.operator_ids" t-as="op">
+                                        <span t-field="op.name" /><t t-if="not op_last">, </t>
+                                    </t>
+                                </p>
+                            </div>
+                        </div>
+
+                        <hr/>
+
+                        <!-- KPIs Section -->
+                        <h2 style="font-size: 16px; margin-top: 20px;">Performance (OEE)</h2>
+                        <table class="table table-bordered" style="margin-bottom: 20px;">
+                            <thead>
+                                <tr style="background-color: #f5f5f5;">
+                                    <th style="width: 25%;">Disponibilité</th>
+                                    <th style="width: 25%;">Performance</th>
+                                    <th style="width: 25%;">Qualité</th>
+                                    <th style="width: 25%;">OEE Global</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr style="font-weight: bold; text-align: center;">
+                                    <td><span t-field="reg.availability" t-options='{"widget": "float", "precision": 4}' /> %</td>
+                                    <td><span t-field="reg.performance" t-options='{"widget": "float", "precision": 4}' /> %</td>
+                                    <td><span t-field="reg.quality" t-options='{"widget": "float", "precision": 4}' /> %</td>
+                                    <td style="background-color: #fff3cd;"><span t-field="reg.oee" t-options='{"widget": "float", "precision": 4}' /> %</td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <!-- Production Section -->
+                        <h2 style="font-size: 16px; margin-top: 20px;">Production</h2>
+                        <table class="table table-bordered" style="margin-bottom: 20px;">
+                            <thead>
+                                <tr style="background-color: #f5f5f5;">
+                                    <th style="width: 30%;">Équipement</th>
+                                    <th style="width: 20%;">Produit</th>
+                                    <th style="width: 15%;">Quantité (t)</th>
+                                    <th style="width: 15%;">Durée Mach. (h)</th>
+                                    <th style="width: 20%;">Rendement (t/h)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-foreach="reg.production_line_ids" t-as="prod">
+                                    <tr>
+                                        <td><span t-field="prod.equipment_id.name" /></td>
+                                        <td><span t-field="prod.product_id.name" /></td>
+                                        <td style="text-align: right;">
+                                            <span t-field="prod.quantity_produced_t" t-options='{"widget": "float", "precision": 3}' />
+                                        </td>
+                                        <td style="text-align: right;">
+                                            <span t-field="prod.running_hours" t-options='{"widget": "float", "precision": 2}' />
+                                        </td>
+                                        <td style="text-align: right;">
+                                            <t t-if="prod.running_hours > 0">
+                                                <span t-esc="round(prod.quantity_produced_t / prod.running_hours, 2)" />
+                                            </t>
+                                            <t t-if="prod.running_hours == 0">—</t>
+                                        </td>
+                                    </tr>
+                                </t>
+                                <tr style="font-weight: bold; background-color: #f5f5f5;">
+                                    <td colspan="2">TOTAL</td>
+                                    <td style="text-align: right;">
+                                        <span t-field="reg.total_production_t" t-options='{"widget": "float", "precision": 3}' />
+                                    </td>
+                                    <td colspan="2"></td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <!-- Downtime Section -->
+                        <h2 style="font-size: 16px; margin-top: 20px;">Arrêts et Événements</h2>
+                        <table class="table table-bordered" style="margin-bottom: 20px;">
+                            <thead>
+                                <tr style="background-color: #f5f5f5;">
+                                    <th style="width: 20%;">Équipement</th>
+                                    <th style="width: 20%;">Type Événement</th>
+                                    <th style="width: 20%;">Raison</th>
+                                    <th style="width: 15%;">Durée (min)</th>
+                                    <th style="width: 25%;">Commentaire</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-foreach="reg.event_ids.sorted(key=lambda e: e.date_start, reverse=True)" t-as="evt">
+                                    <tr>
+                                        <td><span t-field="evt.equipment_id.name" /></td>
+                                        <td><span t-field="evt.event_type" /></td>
+                                        <td><span t-field="evt.stop_reason_id.name" /></td>
+                                        <td style="text-align: right;">
+                                            <span t-esc="evt.duration_minutes or '—'" />
+                                        </td>
+                                        <td><span t-field="evt.remark" /></td>
+                                    </tr>
+                                </t>
+                                <t t-if="not reg.event_ids">
+                                    <tr><td colspan="5" style="text-align: center; font-style: italic;">Aucun événement enregistré</td></tr>
+                                </t>
+                            </tbody>
+                        </table>
+
+                        <!-- Stock Section -->
+                        <h2 style="font-size: 16px; margin-top: 20px;">Stocks Fin de Poste</h2>
+                        <table class="table table-bordered" style="margin-bottom: 20px;">
+                            <thead>
+                                <tr style="background-color: #f5f5f5;">
+                                    <th style="width: 30%;">Silo</th>
+                                    <th style="width: 20%;">Stock Début (t)</th>
+                                    <th style="width: 20%;">Stock Fin (t)</th>
+                                    <th style="width: 30%;">Variation (t)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-foreach="reg.stock_line_ids" t-as="stock">
+                                    <tr>
+                                        <td><span t-field="stock.silo_id.name" /></td>
+                                        <td style="text-align: right;">
+                                            <span t-field="stock.stock_start_t" t-options='{"widget": "float", "precision": 3}' />
+                                        </td>
+                                        <td style="text-align: right;">
+                                            <span t-field="stock.stock_end_t" t-options='{"widget": "float", "precision": 3}' />
+                                        </td>
+                                        <td style="text-align: right;">
+                                            <t t-set="delta" t-value="stock.stock_end_t - stock.stock_start_t" />
+                                            <span t-esc="round(delta, 3)" t-options='{"widget": "float", "precision": 3}' />
+                                        </td>
+                                    </tr>
+                                </t>
+                                <t t-if="not reg.stock_line_ids">
+                                    <tr><td colspan="4" style="text-align: center; font-style: italic;">Aucun stock enregistré</td></tr>
+                                </t>
+                            </tbody>
+                        </table>
+
+                        <!-- Remarks Section -->
+                        <t t-if="reg.remarks">
+                            <h2 style="font-size: 16px; margin-top: 20px;">Remarques</h2>
+                            <div style="background-color: #f9f9f9; padding: 10px; border-left: 3px solid #0066cc;">
+                                <t t-esc="reg.remarks" />
+                            </div>
+                        </t>
+
+                        <!-- Footer -->
+                        <div style="margin-top: 30px; border-top: 1px solid #ccc; padding-top: 15px; font-size: 11px;">
+                            <p style="margin: 0;">
+                                <strong>Généré le:</strong> <span t-esc="datetime.datetime.now().strftime('%d/%m/%Y à %H:%M')" />
+                            </p>
+                            <p style="margin: 0;">
+                                <strong>Validé par:</strong> <span t-esc="reg.chef_poste_id.name if reg.state in ('validated', 'approved', 'locked') else '—'" />
+                            </p>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+</odoo>

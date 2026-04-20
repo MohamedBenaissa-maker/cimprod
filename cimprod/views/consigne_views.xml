@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ═══════════════════════ cimprod.consigne ═══════════════════════ -->
+
+    <record id="view_consigne_tree" model="ir.ui.view">
+        <field name="name">cimprod.consigne.tree</field>
+        <field name="model">cimprod.consigne</field>
+        <field name="arch" type="xml">
+            <tree decoration-danger="priority == 'critical'"
+                  decoration-warning="priority == 'warn'">
+                <field name="register_id"/>
+                <field name="priority"/>
+                <field name="content"/>
+                <field name="author_id"/>
+                <field name="acknowledged_by_ids" widget="many2many_tags"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_consigne_form" model="ir.ui.view">
+        <field name="name">cimprod.consigne.form</field>
+        <field name="model">cimprod.consigne</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="register_id"/>
+                            <field name="author_id" readonly="1"/>
+                            <field name="priority"/>
+                        </group>
+                    </group>
+                    <field name="content" placeholder="Contenu de la consigne…"/>
+                    <field name="acknowledged_by_ids" widget="many2many_tags"
+                           string="Accusé de Réception par"/>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids" widget="mail_followers"/>
+                    <field name="activity_ids" widget="mail_activity"/>
+                    <field name="message_ids" widget="mail_thread"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_consigne_search" model="ir.ui.view">
+        <field name="name">cimprod.consigne.search</field>
+        <field name="model">cimprod.consigne</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="content"/>
+                <field name="author_id"/>
+                <field name="register_id"/>
+                <filter name="critical" string="Critique"
+                        domain="[('priority', '=', 'critical')]"/>
+                <filter name="warn" string="Attention"
+                        domain="[('priority', '=', 'warn')]"/>
+                <separator/>
+                <group expand="0" string="Regrouper par">
+                    <filter name="group_by_priority" string="Priorité"
+                            context="{'group_by': 'priority'}"/>
+                    <filter name="group_by_register" string="Registre"
+                            context="{'group_by': 'register_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_consigne" model="ir.actions.act_window">
+        <field name="name">Consignes de Poste</field>
+        <field name="res_model">cimprod.consigne</field>
+        <field name="view_mode">tree,form</field>
+        <field name="search_view_id" ref="view_consigne_search"/>
+        <field name="context">{'search_default_critical': 1}</field>
+    </record>
+
+    <menuitem id="menu_consigne"
+              name="Consignes"
+              parent="menu_cimprod_operations"
+              action="action_consigne"
+              sequence="30"/>
+
+</odoo>

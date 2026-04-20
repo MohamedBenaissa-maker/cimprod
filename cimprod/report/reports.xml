@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Report action for shift register PDF -->
+    <record id="action_report_shift_register" model="ir.actions.report">
+        <field name="name">Registre de Poste</field>
+        <field name="model">cimprod.shift.register</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">cimprod.daily_report_template</field>
+        <field name="print_report_name">'Registre de Poste - %s' % (object.name)</field>
+        <field name="paperformat_id" ref="paperformat_cimprod"/>
+    </record>
+</odoo>

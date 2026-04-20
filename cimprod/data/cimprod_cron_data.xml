@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <!-- ====================== Crons automatiques ====================== -->
+
+        <record id="cron_refresh_kpis" model="ir.cron">
+            <field name="name">CIMPROD - Recalcul MTBF / MTTR / OEE</field>
+            <field name="model_id" ref="model_cimprod_production_equipment"/>
+            <field name="state">code</field>
+            <field name="code">model.search([]).action_refresh_kpis()</field>
+            <field name="interval_number">1</field>
+            <field name="interval_type">days</field>
+            <field name="numbercall">-1</field>
+            <field name="active" eval="True"/>
+            <field name="nextcall" eval="(DateTime.now().replace(hour=1, minute=0, second=0)).strftime('%Y-%m-%d %H:%M:%S')"/>
+            <field name="doall" eval="False"/>
+            <field name="priority">5</field>
+        </record>
+
+        <record id="cron_generate_daily_report" model="ir.cron">
+            <field name="name">CIMPROD - Generation PDF Journalier</field>
+            <field name="model_id" ref="model_cimprod_shift_register"/>
+            <field name="state">code</field>
+            <field name="code">
+target = datetime.date.today() - datetime.timedelta(days=1)
+regs = model.search([('date', '=', target.strftime('%Y-%m-%d')), ('state', 'in', ['approved', 'locked'])])
+for line in regs.mapped('line_id'):
+    siblings = regs.filtered(lambda r: r.line_id == line)
+    if len(siblings) >= 3:
+        siblings.action_generate_daily_report()
+            </field>
+            <field name="interval_number">1</field>
+            <field name="interval_type">days</field>
+            <field name="numbercall">-1</field>
+            <field name="active" eval="True"/>
+            <field name="nextcall" eval="(DateTime.now().replace(hour=6, minute=30, second=0)).strftime('%Y-%m-%d %H:%M:%S')"/>
+            <field name="doall" eval="False"/>
+            <field name="priority">10</field>
+        </record>
+
+        <record id="cron_anomaly_scoring" model="ir.cron">
+            <field name="name">CIMPROD - Scoring Anomalies (Predictif)</field>
+            <field name="model_id" ref="model_cimprod_anomaly_score"/>
+            <field name="state">code</field>
+            <field name="code">
+# In Odoo 11 safe_eval, we cannot use 'from ... import ...'. 
+# We must use the 'env' and 'model' already provided.
+# For complex logic, we call a model method.
+model.action_cron_anomaly_scoring()
+            </field>
+            <field name="interval_number">1</field>
+            <field name="interval_type">days</field>
+            <field name="numbercall">-1</field>
+            <field name="active" eval="False"/>
+            <field name="nextcall" eval="(DateTime.now().replace(hour=2, minute=30, second=0)).strftime('%Y-%m-%d %H:%M:%S')"/>
+            <field name="doall" eval="False"/>
+            <field name="priority">20</field>
+        </record>
+
+        <record id="cron_lock_approved_registers" model="ir.cron">
+            <field name="name">CIMPROD - Verrouillage Registres Approuves</field>
+            <field name="model_id" ref="model_cimprod_shift_register"/>
+            <field name="state">code</field>
+            <field name="code">
+cutoff = (datetime.date.today() - datetime.timedelta(days=1)).strftime('%Y-%m-%d')
+regs = model.search([('state', '=', 'approved'), ('date', '&lt;=', cutoff), ('daily_pdf_id', '!=', False)])
+regs.action_lock()
+            </field>
+            <field name="interval_number">1</field>
+            <field name="interval_type">days</field>
+            <field name="numbercall">-1</field>
+            <field name="active" eval="True"/>
+            <field name="nextcall" eval="(DateTime.now().replace(hour=7, minute=0, second=0)).strftime('%Y-%m-%d %H:%M:%S')"/>
+            <field name="doall" eval="False"/>
+            <field name="priority">15</field>
+        </record>
+
+    </data>
+</odoo>

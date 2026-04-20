@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ═══════════════════════ cimprod.production.line ═══════════════════════ -->
+
+    <record id="view_production_line_tree" model="ir.ui.view">
+        <field name="name">cimprod.production.line.tree</field>
+        <field name="model">cimprod.production.line</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="code"/>
+                <field name="name"/>
+                <field name="active"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_production_line_form" model="ir.ui.view">
+        <field name="name">cimprod.production.line.form</field>
+        <field name="model">cimprod.production.line</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" placeholder="Ligne 1"/></h1>
+                    </div>
+                    <group>
+                        <field name="code"/>
+                        <field name="active"/>
+                    </group>
+                    <notebook>
+                        <page string="Zones">
+                            <field name="zone_ids">
+                                <tree editable="bottom">
+                                    <field name="name"/>
+                                    <field name="code"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids" widget="mail_followers"/>
+                    <field name="activity_ids" widget="mail_activity"/>
+                    <field name="message_ids" widget="mail_thread"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_production_line" model="ir.actions.act_window">
+        <field name="name">Lignes de Production</field>
+        <field name="res_model">cimprod.production.line</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <menuitem id="menu_production_line"
+              name="Lignes de Production"
+              parent="menu_cimprod_config"
+              action="action_production_line"
+              sequence="10"/>
+
+    <!-- ═══════════════════════ cimprod.production.zone ═══════════════════════ -->
+
+    <record id="view_production_zone_tree" model="ir.ui.view">
+        <field name="name">cimprod.production.zone.tree</field>
+        <field name="model">cimprod.production.zone</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="line_id"/>
+                <field name="code"/>
+                <field name="name"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_production_zone_form" model="ir.ui.view">
+        <field name="name">cimprod.production.zone.form</field>
+        <field name="model">cimprod.production.zone</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="code"/>
+                            <field name="line_id"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Équipements">
+                            <field name="equipment_ids">
+                                <tree>
+                                    <field name="tech_code"/>
+                                    <field name="name"/>
+                                    <field name="equipment_type"/>
+                                    <field name="is_running"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids" widget="mail_followers"/>
+                    <field name="activity_ids" widget="mail_activity"/>
+                    <field name="message_ids" widget="mail_thread"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_production_zone" model="ir.actions.act_window">
+        <field name="name">Zones de Production</field>
+        <field name="res_model">cimprod.production.zone</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <menuitem id="menu_production_zone"
+              name="Zones"
+              parent="menu_cimprod_config"
+              action="action_production_zone"
+              sequence="20"/>
+
+</odoo>

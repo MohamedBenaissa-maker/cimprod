@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ── Root menu + category containers ─────────────────────── -->
+    <menuitem id="menu_cimprod_root"
+              name="CIMPROD"
+              sequence="10"
+              web_icon="cimprod,static/description/icon.png"/>
+
+    <menuitem id="menu_cimprod_operations"
+              name="Exploitation"
+              parent="menu_cimprod_root"
+              sequence="10"/>
+
+    <menuitem id="menu_cimprod_analytics"
+              name="Analyses"
+              parent="menu_cimprod_root"
+              sequence="50"/>
+
+    <menuitem id="menu_cimprod_config"
+              name="Configuration"
+              parent="menu_cimprod_root"
+              sequence="90"
+              groups="cimprod.group_service_manager"/>
+
+</odoo>

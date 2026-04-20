@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ═════════════════════ cimprod.quality.test ═════════════════════ -->
+
+    <record id="view_quality_test_tree" model="ir.ui.view">
+        <field name="name">cimprod.quality.test.tree</field>
+        <field name="model">cimprod.quality.test</field>
+        <field name="arch" type="xml">
+            <tree decoration-danger="result == 'non_conforming'"
+                  decoration-warning="result == 'warning'"
+                  decoration-success="result == 'conforming'">
+                <field name="date"/>
+                <field name="equipment_id"/>
+                <field name="test_type"/>
+                <field name="measured_value"/>
+                <field name="lower_spec"/>
+                <field name="upper_spec"/>
+                <field name="result"/>
+                <field name="conformity_percentage" widget="percentage"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_quality_test_form" model="ir.ui.view">
+        <field name="name">cimprod.quality.test.form</field>
+        <field name="model">cimprod.quality.test</field>
+        <field name="arch" type="xml">
+            <form>
+                <header/>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>Test de Qualité</h1>
+                    </div>
+                    <group string="Identification">
+                        <group>
+                            <field name="register_id"/>
+                            <field name="equipment_id"/>
+                        </group>
+                        <group>
+                            <field name="date"/>
+                            <field name="test_type"/>
+                        </group>
+                    </group>
+                    <group string="Mesure">
+                        <group>
+                            <field name="measured_value"/>
+                            <field name="unit"/>
+                        </group>
+                        <group>
+                            <field name="lower_spec"/>
+                            <field name="upper_spec"/>
+                        </group>
+                    </group>
+                    <group string="Résultats">
+                        <field name="result" readonly="1"/>
+                        <field name="conformity_percentage" readonly="1" widget="percentage"/>
+                    </group>
+                    <group string="Notes">
+                        <field name="notes" nolabel="1"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- ═════════════════════ cimprod.quality.conformity ═════════════════════ -->
+
+    <record id="view_quality_conformity_tree" model="ir.ui.view">
+        <field name="name">cimprod.quality.conformity.tree</field>
+        <field name="model">cimprod.quality.conformity</field>
+        <field name="arch" type="xml">
+            <tree decoration-danger="quality_grade == 'poor'"
+                  decoration-warning="quality_grade == 'acceptable'"
+                  decoration-info="quality_grade == 'good'"
+                  decoration-success="quality_grade == 'excellent'">
+                <field name="date"/>
+                <field name="register_id"/>
+                <field name="total_tests"/>
+                <field name="conforming_tests"/>
+                <field name="conformity_rate" widget="percentage"/>
+                <field name="quality_grade"/>
+                <field name="critical_failures"/>
+                <field name="major_failures"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_quality_conformity_form" model="ir.ui.view">
+        <field name="name">cimprod.quality.conformity.form</field>
+        <field name="model">cimprod.quality.conformity</field>
+        <field name="arch" type="xml">
+            <form readonly="1">
+                <header/>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>Conformité Qualité — <field name="register_id"/></h1>
+                    </div>
+                    <group string="Métriques" class="oe_inline">
+                        <group>
+                            <field name="date"/>
+                            <field name="total_tests"/>
+                            <field name="conforming_tests"/>
+                        </group>
+                        <group>
+                            <field name="conformity_rate" widget="percentage"/>
+                            <field name="quality_grade"/>
+                        </group>
+                    </group>
+                    <group string="Défauts">
+                        <field name="critical_failures"/>
+                        <field name="major_failures"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+</odoo>

@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <!-- ── Module category ──────────────────────────────────── -->
+        <record id="module_cimprod" model="ir.module.category">
+            <field name="name">CIMPROD</field>
+            <field name="description">Cement Production Register</field>
+            <field name="sequence">100</field>
+        </record>
+
+        <!-- ── Groups (least-privilege hierarchy) ───────────────── -->
+
+        <record id="group_operator" model="res.groups">
+            <field name="name">Opérateur</field>
+            <field name="category_id" ref="module_cimprod"/>
+        </record>
+
+        <!-- Shift leader inherits operator rights -->
+        <record id="group_shift_leader" model="res.groups">
+            <field name="name">Chef de Poste</field>
+            <field name="category_id" ref="module_cimprod"/>
+            <field name="implied_ids" eval="[(4, ref('group_operator'))]"/>
+        </record>
+
+        <!-- Service manager inherits shift-leader rights -->
+        <record id="group_service_manager" model="res.groups">
+            <field name="name">Chef de Service</field>
+            <field name="category_id" ref="module_cimprod"/>
+            <field name="implied_ids" eval="[(4, ref('group_shift_leader'))]"/>
+        </record>
+
+        <!-- Department manager: read-only — no implied rights on write groups -->
+        <record id="group_dept_manager" model="res.groups">
+            <field name="name">Chef de Département</field>
+            <field name="category_id" ref="module_cimprod"/>
+        </record>
+
+        <!-- Admin inherits service manager + Odoo base system admin -->
+        <record id="group_admin" model="res.groups">
+            <field name="name">Administrateur CIMPROD</field>
+            <field name="category_id" ref="module_cimprod"/>
+            <field name="implied_ids" eval="[
+                (4, ref('group_service_manager')),
+                (4, ref('base.group_system')),
+            ]"/>
+        </record>
+
+        <!-- ══════════════════════════════════════════════════════
+             Record Rules — row-level visibility
+             Rules within a model+group are ORed for the same user.
+             Because shift_leader implies operator and service_manager
+             implies shift_leader, higher roles inherit looser rules,
+             giving them the union (most permissive match wins).
+             ══════════════════════════════════════════════════════ -->
+
+        <!-- ── cimprod.shift.register ──────────────────────────── -->
+
+        <!-- Operator: own group's registers, OR closed/approved registers -->
+        <record id="rule_shift_register_operator" model="ir.rule">
+            <field name="name">Register: operator sees own group or closed</field>
+            <field name="model_id" ref="model_cimprod_shift_register"/>
+            <field name="groups" eval="[(4, ref('group_operator'))]"/>
+            <field name="domain_force">['|',
+ ('group_id.member_ids.employee_id.user_id', '=', user.id),
+ ('state', 'in', ['locked', 'approved'])]</field>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+
+        <!-- Shift leader: current-day registers on any line
+             (ORed with operator rule — gives own-group-all-time UNION today-any-line) -->
+        <record id="rule_shift_register_shift_leader" model="ir.rule">
+            <field name="name">Register: shift leader sees today's registers</field>
+            <field name="model_id" ref="model_cimprod_shift_register"/>
+            <field name="groups" eval="[(4, ref('group_shift_leader'))]"/>
+            <field name="domain_force">[('date', '=', time.strftime('%Y-%m-%d'))]</field>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+
+        <!-- Service manager: unrestricted — union with above = all records -->
+        <record id="rule_shift_register_service_manager" model="ir.rule">
+            <field name="name">Register: service manager sees all</field>
+            <field name="model_id" ref="model_cimprod_shift_register"/>
+            <field name="groups" eval="[(4, ref('group_service_manager'))]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="True"/>
+        </record>
+
+        <!-- ── cimprod.shift.event ──────────────────────────────── -->
+
+        <record id="rule_shift_event_operator" model="ir.rule">
+            <field name="name">Event: operator sees own group or closed-register events</field>
+            <field name="model_id" ref="model_cimprod_shift_event"/>
+            <field name="groups" eval="[(4, ref('group_operator'))]"/>
+            <field name="domain_force">['|',
+ ('register_id.group_id.member_ids.employee_id.user_id', '=', user.id),
+ ('register_id.state', 'in', ['locked', 'approved'])]</field>
+        </record>
+
+        <record id="rule_shift_event_service_manager" model="ir.rule">
+            <field name="name">Event: service manager sees all</field>
+            <field name="model_id" ref="model_cimprod_shift_event"/>
+            <field name="groups" eval="[(4, ref('group_service_manager'))]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+        </record>
+
+        <!-- ── cimprod.consigne ─────────────────────────────────── -->
+
+        <record id="rule_consigne_operator" model="ir.rule">
+            <field name="name">Consigne: operator sees own group or closed-register consignes</field>
+            <field name="model_id" ref="model_cimprod_consigne"/>
+            <field name="groups" eval="[(4, ref('group_operator'))]"/>
+            <field name="domain_force">['|',
+ ('register_id.group_id.member_ids.employee_id.user_id', '=', user.id),
+ ('register_id.state', 'in', ['locked', 'approved'])]</field>
+        </record>
+
+        <record id="rule_consigne_service_manager" model="ir.rule">
+            <field name="name">Consigne: service manager sees all</field>
+            <field name="model_id" ref="model_cimprod_consigne"/>
+            <field name="groups" eval="[(4, ref('group_service_manager'))]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+        </record>
+
+    </data>
+</odoo>

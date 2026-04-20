@@ -1,0 +1,243 @@
+// CIMPROD Dashboard-specific Styling
+
+.o_cimprod_dashboard {
+  background-color: $cement-gray-dark;
+  min-height: 100vh;
+  padding: $spacing-lg;
+
+  // Hero strip (KPI cards)
+  .o_dashboard_hero {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: $spacing-md;
+    margin-bottom: $spacing-xl;
+
+    @media (max-width: $breakpoint-md) {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  // Line heatmap
+  .o_line_heatmap {
+    background-color: $cement-gray-medium;
+    border: 1px solid $cement-gray-light;
+    border-radius: $border-radius-md;
+    padding: $spacing-lg;
+    margin-bottom: $spacing-xl;
+
+    .o_heatmap_title {
+      font-size: 14px;
+      color: $cement-gray-text-secondary;
+      text-transform: uppercase;
+      margin-bottom: $spacing-md;
+      font-weight: 600;
+    }
+
+    .o_heatmap_grid {
+      display: grid;
+      grid-template-columns: auto repeat(24, 1fr);
+      gap: 2px;
+
+      .o_heatmap_cell {
+        width: 32px;
+        height: 32px;
+        border-radius: 4px;
+        cursor: pointer;
+        transition: all $transition-normal $easing-default;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 10px;
+
+        &.o_cell_running {
+          background-color: $cement-success;
+        }
+
+        &.o_cell_slow {
+          background-color: $cement-warning;
+        }
+
+        &.o_cell_stopped {
+          background-color: $cement-danger;
+        }
+
+        &:hover {
+          transform: scale(1.1);
+          box-shadow: $shadow-md;
+        }
+      }
+
+      .o_heatmap_label {
+        font-size: 11px;
+        color: $cement-gray-text-secondary;
+        padding: $spacing-sm;
+        text-align: right;
+        white-space: nowrap;
+      }
+    }
+  }
+
+  // Pareto chart
+  .o_pareto_chart {
+    background-color: $cement-gray-medium;
+    border: 1px solid $cement-gray-light;
+    border-radius: $border-radius-md;
+    padding: $spacing-lg;
+    margin-bottom: $spacing-xl;
+
+    .o_chart_title {
+      font-size: 14px;
+      color: $cement-gray-text-secondary;
+      text-transform: uppercase;
+      margin-bottom: $spacing-md;
+      font-weight: 600;
+    }
+  }
+
+  // Event feed
+  .o_event_feed {
+    background-color: $cement-gray-medium;
+    border: 1px solid $cement-gray-light;
+    border-radius: $border-radius-md;
+    padding: $spacing-lg;
+    max-height: 400px;
+    overflow-y: auto;
+
+    .o_feed_title {
+      font-size: 14px;
+      color: $cement-gray-text-secondary;
+      text-transform: uppercase;
+      margin-bottom: $spacing-md;
+      font-weight: 600;
+    }
+
+    .o_feed_item {
+      display: flex;
+      gap: $spacing-md;
+      padding: $spacing-md 0;
+      border-bottom: 1px solid $cement-gray-light;
+
+      &:last-child {
+        border-bottom: none;
+      }
+
+      .o_feed_time {
+        font-size: 11px;
+        color: $cement-gray-text-secondary;
+        min-width: 80px;
+        font-family: $font-family-mono;
+      }
+
+      .o_feed_content {
+        flex: 1;
+
+        .o_feed_equipment {
+          font-size: 13px;
+          color: $cement-gray-text;
+          font-weight: 600;
+          margin-bottom: 2px;
+        }
+
+        .o_feed_event {
+          font-size: 12px;
+          color: $cement-gray-text-secondary;
+        }
+      }
+
+      .o_feed_badge {
+        align-self: flex-start;
+      }
+    }
+  }
+
+  // Shift handover panel
+  .o_shift_handover {
+    background: linear-gradient(135deg, rgba($cement-orange, 0.1), rgba($cement-success, 0.1));
+    border: 1px solid $cement-gray-light;
+    border-radius: $border-radius-md;
+    padding: $spacing-lg;
+    margin-top: $spacing-xl;
+
+    .o_handover_title {
+      font-size: 14px;
+      color: $cement-gray-text-secondary;
+      text-transform: uppercase;
+      margin-bottom: $spacing-md;
+      font-weight: 600;
+    }
+
+    .o_handover_group {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: $spacing-md;
+
+      .o_handover_shift {
+        background-color: rgba($cement-gray-medium, 0.7);
+        border: 1px solid $cement-gray-light;
+        border-radius: $border-radius-md;
+        padding: $spacing-md;
+
+        .o_shift_label {
+          font-size: 12px;
+          color: $cement-gray-text-secondary;
+          text-transform: uppercase;
+          margin-bottom: $spacing-sm;
+          font-weight: 600;
+        }
+
+        .o_chef_info {
+          display: flex;
+          align-items: center;
+          gap: $spacing-md;
+          margin-bottom: $spacing-md;
+
+          .o_chef_avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: $cement-gray-light;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: $cement-orange;
+          }
+
+          .o_chef_details {
+            flex: 1;
+
+            .o_chef_name {
+              font-size: 13px;
+              color: $cement-gray-text;
+              font-weight: 600;
+            }
+
+            .o_chef_role {
+              font-size: 11px;
+              color: $cement-gray-text-secondary;
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+// Scrollbar styling
+.o_cimprod_dashboard ::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.o_cimprod_dashboard ::-webkit-scrollbar-track {
+  background-color: transparent;
+}
+
+.o_cimprod_dashboard ::-webkit-scrollbar-thumb {
+  background-color: $cement-gray-light;
+  border-radius: 4px;
+
+  &:hover {
+    background-color: $cement-orange;
+  }
+}

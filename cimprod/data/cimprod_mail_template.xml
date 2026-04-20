@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <!-- ======================= Email Templates ======================= -->
+
+        <record id="mail_template_register_submitted" model="mail.template">
+            <field name="name">CIMPROD - Registre soumis pour validation</field>
+            <field name="model_id" ref="model_cimprod_shift_register"/>
+            <field name="subject">[CIMPROD] Registre ${object.name} - À valider</field>
+            <field name="email_from">${(object.create_uid.email or user.email)|safe}</field>
+            <field name="partner_to">${','.join(str(u.partner_id.id) for u in object.env.ref('cimprod.group_service_manager').users)}</field>
+            <field name="auto_delete" eval="True"/>
+            <field name="body_html"><![CDATA[
+<div style="font-family: Arial, sans-serif; color: #333;">
+    <h2 style="color: #0066cc;">Registre de Poste — Soumis pour Validation</h2>
+    <p>Bonjour,</p>
+    <p>Le registre de poste <strong>${object.name}</strong> a été soumis pour validation par <strong>${object.chef_poste_id.name}</strong>.</p>
+    <table style="margin-top: 15px; border-collapse: collapse; width: 100%;">
+        <tr style="background-color: #f5f5f5;">
+            <td style="padding: 8px; border: 1px solid #ddd;"><strong>Ligne</strong></td>
+            <td style="padding: 8px; border: 1px solid #ddd;">${object.line_id.name}</td>
+        </tr>
+        <tr>
+            <td style="padding: 8px; border: 1px solid #ddd;"><strong>Poste</strong></td>
+            <td style="padding: 8px; border: 1px solid #ddd;">${object.shift_id.name}</td>
+        </tr>
+        <tr style="background-color: #f5f5f5;">
+            <td style="padding: 8px; border: 1px solid #ddd;"><strong>Date</strong></td>
+            <td style="padding: 8px; border: 1px solid #ddd;">${object.date}</td>
+        </tr>
+        <tr>
+            <td style="padding: 8px; border: 1px solid #ddd;"><strong>Production</strong></td>
+            <td style="padding: 8px; border: 1px solid #ddd;">${object.total_production_t} t</td>
+        </tr>
+        <tr style="background-color: #f5f5f5;">
+            <td style="padding: 8px; border: 1px solid #ddd;"><strong>Arrêts</strong></td>
+            <td style="padding: 8px; border: 1px solid #ddd;">${object.total_downtime_h} h</td>
+        </tr>
+        <tr>
+            <td style="padding: 8px; border: 1px solid #ddd;"><strong>OEE</strong></td>
+            <td style="padding: 8px; border: 1px solid #ddd;">${'%.2f%%' % (object.oee * 100)}</td>
+        </tr>
+    </table>
+    <p style="margin-top: 20px;">Veuillez valider ce registre dans CIMPROD.</p>
+</div>
+            ]]></field>
+        </record>
+
+        <record id="mail_template_register_approved" model="mail.template">
+            <field name="name">CIMPROD - Registre approuvé</field>
+            <field name="model_id" ref="model_cimprod_shift_register"/>
+            <field name="subject">[CIMPROD] Registre ${object.name} - Approuvé ✓</field>
+            <field name="email_from">${(object.create_uid.email or user.email)|safe}</field>
+            <field name="partner_to">${object.chef_poste_id.partner_id.id}</field>
+            <field name="auto_delete" eval="True"/>
+            <field name="body_html"><![CDATA[
+<div style="font-family: Arial, sans-serif; color: #333;">
+    <h2 style="color: #00cc66;">Registre de Poste — Approuvé ✓</h2>
+    <p>Bonjour ${object.chef_poste_id.name},</p>
+    <p>Votre registre de poste <strong>${object.name}</strong> a été <strong style="color: #00cc66;">approuvé</strong>.</p>
+    <p style="margin-top: 20px; color: #666;">Merci pour votre travail sur cette journée.</p>
+</div>
+            ]]></field>
+        </record>
+
+        <record id="mail_template_register_rejected" model="mail.template">
+            <field name="name">CIMPROD - Registre rejeté</field>
+            <field name="model_id" ref="model_cimprod_shift_register"/>
+            <field name="subject">[CIMPROD] Registre ${object.name} - Correction demandée</field>
+            <field name="email_from">${(object.create_uid.email or user.email)|safe}</field>
+            <field name="partner_to">${object.chef_poste_id.partner_id.id}</field>
+            <field name="auto_delete" eval="True"/>
+            <field name="body_html"><![CDATA[
+<div style="font-family: Arial, sans-serif; color: #333;">
+    <h2 style="color: #ff9900;">Registre de Poste — Retour pour Correction</h2>
+    <p>Bonjour ${object.chef_poste_id.name},</p>
+    <p>Votre registre <strong>${object.name}</strong> doit être <strong style="color: #ff9900;">corrigé</strong>.</p>
+    <p>Veuillez revoir les données et soumettre à nouveau.</p>
+</div>
+            ]]></field>
+        </record>
+
+        <record id="mail_template_anomaly_alert" model="mail.template">
+            <field name="name">CIMPROD - Alerte Anomalie Détectée</field>
+            <field name="model_id" ref="model_cimprod_anomaly_score"/>
+            <field name="subject">[CIMPROD ALERTE] Anomalie détectée - ${object.equipment_id.code}</field>
+            <field name="email_from">${(user.email)|safe}</field>
+            <field name="partner_to">${','.join(str(u.partner_id.id) for u in object.env.ref('cimprod.group_service_manager').users)}</field>
+            <field name="auto_delete" eval="True"/>
+            <field name="body_html"><![CDATA[
+<div style="font-family: Arial, sans-serif; color: #333;">
+    <h2 style="color: #ff3333;">⚠ Alerte Anomalie — Maintenance Prédictive</h2>
+    <p>Une anomalie a été détectée sur <strong>${object.equipment_id.name}</strong> (${object.equipment_id.code}).</p>
+    <table style="margin-top: 15px; border-collapse: collapse; width: 100%;">
+        <tr style="background-color: #ffe6e6;">
+            <td style="padding: 8px; border: 1px solid #ff9999;"><strong>Niveau de Risque</strong></td>
+            <td style="padding: 8px; border: 1px solid #ff9999; font-weight: bold;">
+                <t t-if="object.risk == 'high'" style="color: #ff3333;">ÉLEVÉ</t>
+                <t t-elif="object.risk == 'medium'" style="color: #ff9900;">MOYEN</t>
+                <t t-else="" style="color: #ffcc00;">FAIBLE</t>
+            </td>
+        </tr>
+        <tr>
+            <td style="padding: 8px; border: 1px solid #ddd;"><strong>Score Anomalie</strong></td>
+            <td style="padding: 8px; border: 1px solid #ddd;">${'%.2f' % object.score} / 1.00</td>
+        </tr>
+        <tr style="background-color: #f5f5f5;">
+            <td style="padding: 8px; border: 1px solid #ddd;"><strong>Date</strong></td>
+            <td style="padding: 8px; border: 1px solid #ddd;">${object.date}</td>
+        </tr>
+    </table>
+    <p style="margin-top: 20px; color: #ff6666;"><strong>Action recommandée:</strong> Vérifier l'équipement et planifier une maintenance si nécessaire.</p>
+</div>
+            ]]></field>
+        </record>
+
+    </data>
+</odoo>

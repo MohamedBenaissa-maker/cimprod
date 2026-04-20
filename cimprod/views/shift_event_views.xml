@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ═══════════════════════ cimprod.shift.event ═══════════════════════ -->
+
+    <record id="view_shift_event_tree" model="ir.ui.view">
+        <field name="name">cimprod.shift.event.tree</field>
+        <field name="model">cimprod.shift.event</field>
+        <field name="arch" type="xml">
+            <tree decoration-danger="event_type == 'stop'"
+                  decoration-success="event_type in ('start', 'in_service')"
+                  decoration-info="event_type == 'cement_change'">
+                <field name="date_start"/>
+                <field name="date_end"/>
+                <field name="duration_minutes" sum="Total (min)"/>
+                <field name="register_id"/>
+                <field name="equipment_id"/>
+                <field name="event_type"/>
+                <field name="stop_reason_id"
+                       attrs="{'invisible': [('event_type', '!=', 'stop')]}"/>
+                <field name="incident_subtype"
+                       attrs="{'invisible': [('event_type', '!=', 'stop')]}"/>
+                <field name="product_id"
+                       attrs="{'invisible': [('event_type', 'not in', ('start', 'in_service', 'cement_change'))]}"/>
+                <field name="source"/>
+                <field name="auto_closed"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_shift_event_form" model="ir.ui.view">
+        <field name="name">cimprod.shift.event.form</field>
+        <field name="model">cimprod.shift.event</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <group string="Identification">
+                            <field name="register_id"/>
+                            <field name="equipment_id"/>
+                            <field name="event_type"/>
+                            <field name="source"/>
+                            <field name="auto_closed" readonly="1"/>
+                        </group>
+                        <group string="Durée">
+                            <field name="date_start"/>
+                            <field name="date_end"/>
+                            <field name="duration_minutes" readonly="1"/>
+                        </group>
+                    </group>
+                    <group string="Arrêt"
+                           attrs="{'invisible': [('event_type', '!=', 'stop')]}">
+                        <field name="stop_reason_id"
+                               attrs="{'required': [('event_type', '=', 'stop')]}"/>
+                        <field name="incident_subtype"/>
+                        <field name="external_description"/>
+                    </group>
+                    <group string="Démarrage / En Service"
+                           attrs="{'invisible': [('event_type', 'not in', ('start', 'in_service'))]}">
+                        <field name="product_id"
+                               attrs="{'required': [('event_type', 'in', ('start', 'in_service'))]}"/>
+                        <field name="silo_id"/>
+                        <field name="storage_location_id"
+                               attrs="{'required': [('event_type', 'in', ('start', 'in_service'))]}"/>
+                    </group>
+                    <group string="Changement Type Ciment"
+                           attrs="{'invisible': [('event_type', '!=', 'cement_change')]}">
+                        <field name="previous_product_id"/>
+                        <field name="new_product_id"/>
+                        <field name="final_quantity_before_change_t"/>
+                    </group>
+                    <group string="Vidange"
+                           attrs="{'invisible': [('event_type', '!=', 'purge')]}">
+                        <field name="purge_cause"/>
+                    </group>
+                    <group string="Délestage"
+                           attrs="{'invisible': [('event_type', '!=', 'dumping')]}">
+                        <field name="dumping_type"/>
+                    </group>
+                    <field name="description" placeholder="Description libre…"/>
+                    <field name="iot_payload" readonly="1"
+                           attrs="{'invisible': [('source', '!=', 'iot')]}"/>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids" widget="mail_followers"/>
+                    <field name="activity_ids" widget="mail_activity"/>
+                    <field name="message_ids" widget="mail_thread"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_shift_event_search" model="ir.ui.view">
+        <field name="name">cimprod.shift.event.search</field>
+        <field name="model">cimprod.shift.event</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="equipment_id"/>
+                <field name="register_id"/>
+                <field name="stop_reason_id"/>
+                <filter name="stops" string="Arrêts"
+                        domain="[('event_type', '=', 'stop')]"/>
+                <filter name="starts" string="Démarrages"
+                        domain="[('event_type', '=', 'start')]"/>
+                <filter name="open_stops" string="Arrêts Ouverts"
+                        domain="[('event_type', '=', 'stop'), ('date_end', '=', False)]"/>
+                <filter name="iot" string="Source IoT"
+                        domain="[('source', '=', 'iot')]"/>
+                <separator/>
+                <group expand="0" string="Regrouper par">
+                    <filter name="group_by_equipment" string="Équipement"
+                            context="{'group_by': 'equipment_id'}"/>
+                    <filter name="group_by_type" string="Type"
+                            context="{'group_by': 'event_type'}"/>
+                    <filter name="group_by_reason" string="Motif"
+                            context="{'group_by': 'stop_reason_id'}"/>
+                    <filter name="group_by_register" string="Registre"
+                            context="{'group_by': 'register_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_shift_event" model="ir.actions.act_window">
+        <field name="name">Événements de Poste</field>
+        <field name="res_model">cimprod.shift.event</field>
+        <field name="view_mode">tree,form</field>
+        <field name="search_view_id" ref="view_shift_event_search"/>
+        <field name="context">{'search_default_stops': 1}</field>
+    </record>
+
+    <menuitem id="menu_shift_event"
+              name="Événements"
+              parent="menu_cimprod_operations"
+              action="action_shift_event"
+              sequence="20"/>
+
+</odoo>

@@ -1,0 +1,418 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ═══════════════════════ cimprod.shift.register ═══════════════════════ -->
+
+    <record id="view_shift_register_tree" model="ir.ui.view">
+        <field name="name">cimprod.shift.register.tree</field>
+        <field name="model">cimprod.shift.register</field>
+        <field name="arch" type="xml">
+            <tree decoration-success="state == 'approved'"
+                  decoration-info="state == 'in_progress'"
+                  decoration-muted="state == 'locked'"
+                  decoration-warning="state == 'pending' or oee &lt; 0.85"
+                  decoration-danger="state == 'draft' or (total_downtime_h &gt; 4 and state != 'draft')">
+                <field name="name"/>
+                <field name="date"/>
+                <field name="line_id"/>
+                <field name="shift_id"/>
+                <field name="group_id"/>
+                <field name="chef_poste_id"/>
+                <field name="state"/>
+                <field name="total_production_t" sum="Total Production (t)"/>
+                <field name="total_downtime_h" sum="Total Arrêts (h)"/>
+                <field name="oee" widget="percentage"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_shift_register_form" model="ir.ui.view">
+        <field name="name">cimprod.shift.register.form</field>
+        <field name="model">cimprod.shift.register</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_start"
+                            string="Démarrer"
+                            type="object"
+                            states="draft"
+                            class="oe_highlight"/>
+                    <button name="action_submit"
+                            string="Soumettre à Validation"
+                            type="object"
+                            states="in_progress"
+                            class="oe_highlight"
+                            groups="cimprod.group_shift_leader"/>
+                    <button name="action_validate"
+                            string="Valider"
+                            type="object"
+                            states="pending"
+                            class="oe_highlight"
+                            groups="cimprod.group_shift_leader"/>
+                    <button name="action_approve"
+                            string="Approuver"
+                            type="object"
+                            states="validated"
+                            class="oe_highlight"
+                            groups="cimprod.group_service_manager"/>
+                    <button name="action_reject"
+                            string="Rejeter"
+                            type="object"
+                            states="validated,pending"
+                            confirm="Confirmer le rejet ? Le registre retournera en état 'En cours'."
+                            groups="cimprod.group_service_manager"/>
+                    <button name="action_open_shift_close_wizard"
+                            string="Clôturer"
+                            type="object"
+                            states="approved"
+                            groups="cimprod.group_service_manager"/>
+                    <button name="action_open_cement_change_wizard"
+                            string="Changement Ciment"
+                            type="object"
+                            states="in_progress"
+                            groups="cimprod.group_shift_leader"/>
+                    <button name="action_generate_daily_report"
+                            string="Générer PDF Journalier"
+                            type="object"
+                            states="approved,locked"
+                            groups="cimprod.group_service_manager"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,in_progress,pending,validated,approved,locked"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" readonly="1"
+                                   placeholder="REG/YYYYMMDD/L1/N"/>
+                        </h1>
+                        <div class="oe_edit_only">
+                            <span class="badge badge-pill" t-if="record.oee &lt; 0.7">
+                                ⚠ OEE: <field name="oee" widget="percentage"/>
+                            </span>
+                        </div>
+                    </div>
+                    <!-- Identification Section -->
+                    <group string="Identification" class="oe_inline">
+                        <group>
+                            <field name="date"
+                                   attrs="{'readonly': [('state', 'not in', ('draft', 'in_progress'))]}"/>
+                            <field name="line_id"
+                                   attrs="{'readonly': [('state', 'not in', ('draft',))]}"/>
+                            <field name="shift_id"
+                                   attrs="{'readonly': [('state', 'not in', ('draft',))]}"/>
+                        </group>
+                        <group>
+                            <field name="group_id"
+                                   domain="[('line_id', '=', line_id)]"
+                                   attrs="{'readonly': [('state', 'not in', ('draft', 'in_progress'))]}"/>
+                            <field name="chef_poste_id"
+                                   attrs="{'readonly': [('state', 'not in', ('draft', 'in_progress'))]}"/>
+                            <field name="prev_register_id" readonly="1"/>
+                        </group>
+                    </group>
+                    <!-- KPI Metrics - Highlighted Section -->
+                    <group string="KPIs du Poste — Performance du Jour" class="oe_inline">
+                        <div class="row" style="width: 100%;">
+                            <div class="col-md-3">
+                                <strong>Production Total</strong><br/>
+                                <field name="total_production_t" nolabel="1" readonly="1" style="font-size: 1.2em;"/>
+                                <span> t</span>
+                            </div>
+                            <div class="col-md-3">
+                                <strong>Arrêts Total</strong><br/>
+                                <field name="total_downtime_h" nolabel="1" readonly="1" style="font-size: 1.2em;"/>
+                                <span> h</span>
+                            </div>
+                            <div class="col-md-3">
+                                <strong>OEE</strong><br/>
+                                <field name="oee" nolabel="1" readonly="1" widget="percentage" style="font-size: 1.2em;"/>
+                            </div>
+                            <div class="col-md-3">
+                                <strong>État</strong><br/>
+                                <field name="state" nolabel="1" readonly="1" style="font-size: 1.2em;"/>
+                            </div>
+                        </div>
+                    </group>
+                    <!-- Availability, Performance, Quality Breakdown -->
+                    <group string="Composants OEE">
+                        <group>
+                            <field name="availability" widget="percentage" readonly="1"/>
+                            <field name="performance" widget="percentage" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="quality" widget="percentage" readonly="1"/>
+                        </group>
+                    </group>
+                    <!-- Team Section -->
+                    <group string="Équipe" class="oe_inline">
+                        <group>
+                            <field name="operator_ids" widget="many2many_tags"
+                                   attrs="{'readonly': [('state', '=', 'locked')]}"/>
+                        </group>
+                        <group>
+                            <field name="time_start" readonly="1"/>
+                            <field name="time_end" readonly="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Événements" name="events">
+                            <field name="event_ids"
+                                   attrs="{'readonly': [('state', '=', 'locked')]}">
+                                <tree editable="bottom"
+                                      decoration-danger="event_type == 'stop'"
+                                      decoration-success="event_type in ('start', 'in_service')"
+                                      decoration-info="event_type == 'cement_change'">
+                                    <field name="date_start"/>
+                                    <field name="date_end"/>
+                                    <field name="duration_minutes" readonly="1"/>
+                                    <field name="equipment_id"/>
+                                    <field name="event_type"/>
+                                    <field name="stop_reason_id"
+                                           attrs="{'invisible': [('event_type', '!=', 'stop')],
+                                                   'required': [('event_type', '=', 'stop')]}"/>
+                                    <field name="product_id"
+                                           attrs="{'invisible': [('event_type', 'not in', ('start', 'in_service', 'cement_change'))]}"/>
+                                    <field name="description"/>
+                                    <field name="source"/>
+                                </tree>
+                                <form>
+                                    <group>
+                                        <group string="Identification">
+                                            <field name="equipment_id"/>
+                                            <field name="event_type"/>
+                                            <field name="date_start"/>
+                                            <field name="date_end"/>
+                                            <field name="duration_minutes" readonly="1"/>
+                                            <field name="source"/>
+                                        </group>
+                                        <group string="Détails Arrêt"
+                                               attrs="{'invisible': [('event_type', '!=', 'stop')]}">
+                                            <field name="stop_reason_id"
+                                                   attrs="{'required': [('event_type', '=', 'stop')]}"/>
+                                            <field name="incident_subtype"/>
+                                            <field name="external_description"/>
+                                        </group>
+                                    </group>
+                                    <group string="Démarrage / En Service"
+                                           attrs="{'invisible': [('event_type', 'not in', ('start', 'in_service'))]}">
+                                        <field name="product_id"
+                                               attrs="{'required': [('event_type', 'in', ('start', 'in_service'))]}"/>
+                                        <field name="silo_id"/>
+                                        <field name="storage_location_id"
+                                               attrs="{'required': [('event_type', 'in', ('start', 'in_service'))]}"/>
+                                    </group>
+                                    <group string="Changement Type Ciment"
+                                           attrs="{'invisible': [('event_type', '!=', 'cement_change')]}">
+                                        <field name="previous_product_id"/>
+                                        <field name="new_product_id"/>
+                                        <field name="final_quantity_before_change_t"/>
+                                    </group>
+                                    <group string="Vidange"
+                                           attrs="{'invisible': [('event_type', '!=', 'purge')]}">
+                                        <field name="purge_cause"/>
+                                    </group>
+                                    <group string="Délestage"
+                                           attrs="{'invisible': [('event_type', '!=', 'dumping')]}">
+                                        <field name="dumping_type"/>
+                                    </group>
+                                    <field name="description"
+                                           placeholder="Description libre de l'événement…"/>
+                                </form>
+                            </field>
+                        </page>
+                        <page string="Production" name="production">
+                            <field name="production_line_ids"
+                                   attrs="{'readonly': [('state', '=', 'locked')]}">
+                                <tree editable="bottom">
+                                    <field name="equipment_id"/>
+                                    <field name="product_id"/>
+                                    <field name="silo_id"/>
+                                    <field name="running_hours"/>
+                                    <field name="stop_hours"/>
+                                    <field name="quantity_produced_t" sum="Total (t)"/>
+                                    <field name="realization_t" sum="Réalisé (t)"/>
+                                    <field name="daily_quantity_t" readonly="1"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page string="Stocks Silos" name="stocks">
+                            <field name="stock_line_ids"
+                                   attrs="{'readonly': [('state', '=', 'locked')]}">
+                                <tree editable="bottom">
+                                    <field name="silo_id"/>
+                                    <field name="stock_start_shift_t" readonly="1"/>
+                                    <field name="stock_end_shift_t"/>
+                                    <field name="delta_t" readonly="1"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page string="Consignes" name="consignes">
+                            <field name="consigne_ids">
+                                <tree editable="bottom"
+                                      decoration-danger="priority == 'critical'"
+                                      decoration-warning="priority == 'warn'">
+                                    <field name="priority"/>
+                                    <field name="content"/>
+                                    <field name="author_id" readonly="1"/>
+                                    <field name="acknowledged_by_ids"
+                                           widget="many2many_tags" readonly="1"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page string="Remarques" name="remarks">
+                            <field name="remarks"
+                                   attrs="{'readonly': [('state', '=', 'locked')]}"
+                                   placeholder="Observations générales du Chef de Poste…"
+                                   nolabel="1"/>
+                        </page>
+                        <page string="Rapports PDF" name="reports">
+                            <group>
+                                <field name="pdf_attachment_id" readonly="1"
+                                       widget="many2one"/>
+                                <field name="daily_pdf_id" readonly="1"
+                                       widget="many2one"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids" widget="mail_followers"/>
+                    <field name="activity_ids" widget="mail_activity"/>
+                    <field name="message_ids" widget="mail_thread"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_shift_register_kanban" model="ir.ui.view">
+        <field name="name">cimprod.shift.register.kanban</field>
+        <field name="model">cimprod.shift.register</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="state">
+                <field name="name"/>
+                <field name="date"/>
+                <field name="line_id"/>
+                <field name="shift_id"/>
+                <field name="state"/>
+                <field name="total_production_t"/>
+                <field name="total_downtime_h"/>
+                <field name="oee"/>
+                <field name="availability"/>
+                <field name="performance"/>
+                <field name="quality"/>
+                <field name="chef_poste_id"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div class="oe_kanban_global_click">
+                            <div class="oe_kanban_header">
+                                <strong style="font-size: 1.1em; color: #333;"><field name="name"/></strong>
+                            </div>
+                            <div class="oe_kanban_details">
+                                <table style="width: 100%; font-size: 0.9em;">
+                                    <tr>
+                                        <td style="width: 50%;"><strong>Ligne/Poste</strong></td>
+                                        <td style="text-align: right;">
+                                            <field name="line_id"/> / <field name="shift_id"/>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Chef</strong></td>
+                                        <td style="text-align: right;">
+                                            <field name="chef_poste_id"/>
+                                        </td>
+                                    </tr>
+                                    <tr style="border-top: 1px solid #ddd; padding-top: 5px;">
+                                        <td><strong>Production</strong></td>
+                                        <td style="text-align: right;">
+                                            <field name="total_production_t"/> t
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Arrêts</strong></td>
+                                        <td style="text-align: right;">
+                                            <field name="total_downtime_h"/> h
+                                        </td>
+                                    </tr>
+                                    <tr style="border-top: 1px solid #ddd; padding-top: 5px;">
+                                        <td><strong>OEE</strong></td>
+                                        <td style="text-align: right; font-weight: bold;">
+                                            <span t-if="record.oee &lt; 0.7" style="color: #ff6666;">
+                                                <field name="oee" widget="percentage"/>
+                                            </span>
+                                            <t t-else="">
+                                                <span t-if="record.oee &lt; 0.85" style="color: #ff9900;">
+                                                    <field name="oee" widget="percentage"/>
+                                                </span>
+                                                <t t-else="">
+                                                    <span style="color: #00cc66;">
+                                                        <field name="oee" widget="percentage"/>
+                                                    </span>
+                                                </t>
+                                            </t>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_shift_register_search" model="ir.ui.view">
+        <field name="name">cimprod.shift.register.search</field>
+        <field name="model">cimprod.shift.register</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="line_id"/>
+                <field name="shift_id"/>
+                <field name="chef_poste_id"/>
+                <field name="date"/>
+                <filter name="today"
+                        string="Aujourd'hui"
+                        domain="[('date', '=', context_today().strftime('%Y-%m-%d'))]"/>
+                <separator/>
+                <filter name="draft" string="Brouillons"
+                        domain="[('state', '=', 'draft')]"/>
+                <filter name="in_progress" string="En Cours"
+                        domain="[('state', '=', 'in_progress')]"/>
+                <filter name="pending" string="À Valider"
+                        domain="[('state', '=', 'pending')]"/>
+                <filter name="validated" string="Validés"
+                        domain="[('state', '=', 'validated')]"/>
+                <filter name="approved" string="Approuvés"
+                        domain="[('state', '=', 'approved')]"/>
+                <filter name="locked" string="Clôturés"
+                        domain="[('state', '=', 'locked')]"/>
+                <separator/>
+                <group expand="0" string="Regrouper par">
+                    <filter name="group_by_date" string="Date"
+                            context="{'group_by': 'date'}"/>
+                    <filter name="group_by_line" string="Ligne"
+                            context="{'group_by': 'line_id'}"/>
+                    <filter name="group_by_shift" string="Poste"
+                            context="{'group_by': 'shift_id'}"/>
+                    <filter name="group_by_state" string="État"
+                            context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_shift_register" model="ir.actions.act_window">
+        <field name="name">Registres de Poste</field>
+        <field name="res_model">cimprod.shift.register</field>
+        <field name="view_mode">tree,form,kanban</field>
+        <field name="search_view_id" ref="view_shift_register_search"/>
+        <field name="context">{'search_default_today': 1}</field>
+    </record>
+
+    <menuitem id="menu_shift_register"
+              name="Registres de Poste"
+              parent="menu_cimprod_operations"
+              action="action_shift_register"
+              sequence="10"/>
+
+</odoo>

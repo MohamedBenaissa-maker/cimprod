@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ═══════════════════════ cimprod.cement.change.wizard ═══════════════════════ -->
+
+    <record id="view_cement_change_wizard_form" model="ir.ui.view">
+        <field name="name">cimprod.cement.change.wizard.form</field>
+        <field name="model">cimprod.cement.change.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Changement Type Ciment (R→N uniquement)">
+                <div class="alert alert-info" role="alert">
+                    VR-004 : Seul le changement R→N est autorisé.
+                    Le changement N→R est interdit (règle qualité).
+                </div>
+                <group>
+                    <group>
+                        <field name="register_id" readonly="1"/>
+                        <field name="equipment_id"/>
+                    </group>
+                    <group>
+                        <field name="previous_product_id"
+                               string="Produit Actuel (R)"/>
+                        <field name="new_product_id"
+                               string="Nouveau Produit (N)"/>
+                        <field name="final_quantity_before_change_t"/>
+                    </group>
+                </group>
+                <footer>
+                    <button name="action_confirm"
+                            string="Confirmer le Changement"
+                            type="object"
+                            class="oe_highlight"/>
+                    <button string="Annuler" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+</odoo>

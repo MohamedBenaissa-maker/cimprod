@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ═══════════════════════ cimprod.shift.close.wizard ═══════════════════════ -->
+
+    <record id="view_shift_close_wizard_form" model="ir.ui.view">
+        <field name="name">cimprod.shift.close.wizard.form</field>
+        <field name="model">cimprod.shift.close.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Clôturer le Poste">
+                <group>
+                    <field name="register_id" readonly="1"/>
+                </group>
+                <group attrs="{'invisible': [('summary', '=', False)]}">
+                    <field name="summary" readonly="1" nolabel="1"
+                           widget="text"
+                           placeholder="Résumé de validation…"/>
+                </group>
+                <group attrs="{'invisible': [('has_warnings', '=', False)]}">
+                    <div class="alert alert-warning" role="alert">
+                        Des avertissements ont été détectés. La clôture reste possible.
+                    </div>
+                </group>
+                <field name="has_warnings" invisible="1"/>
+                <footer>
+                    <button name="action_validate_and_close"
+                            string="Valider et Clôturer"
+                            type="object"
+                            class="oe_highlight"/>
+                    <button string="Annuler" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+</odoo>

@@ -1,0 +1,155 @@
+// Reset default Odoo styling to remove purple theme
+
+// Hide/override Odoo navbar chrome
+.o_main_navbar {
+  background-color: $cement-gray-medium !important;
+  border-bottom: 1px solid $cement-gray-light;
+}
+
+.o_menu_systray {
+  background-color: transparent;
+}
+
+// Form view styling
+.o_form_view {
+  background-color: $cement-gray-dark;
+
+  .o_form_sheet {
+    background-color: $cement-gray-medium;
+    border: 1px solid $cement-gray-light;
+    border-radius: $border-radius-md;
+  }
+
+  .o_statusbar {
+    background-color: transparent;
+    border-bottom: 1px solid $cement-gray-light;
+  }
+}
+
+// List/Tree view
+.o_list_view {
+  background-color: $cement-gray-primary;
+
+  tbody tr {
+    border-bottom: 1px solid $cement-gray-light;
+
+    &:hover {
+      background-color: rgba($cement-orange, 0.05);
+    }
+  }
+
+  th {
+    background-color: $cement-gray-secondary;
+    color: $cement-gray-text-secondary;
+    border-color: $cement-gray-light;
+    font-weight: 600;
+  }
+}
+
+// Kanban view
+.o_kanban_view {
+  background-color: $cement-gray-primary;
+
+  .o_kanban_card {
+    background-color: $cement-gray-secondary;
+    border: 1px solid $cement-gray-light;
+    box-shadow: $shadow-sm;
+
+    &:hover {
+      box-shadow: $shadow-md;
+    }
+  }
+}
+
+// Buttons
+.btn-primary {
+  background-color: $cement-orange !important;
+  border-color: $cement-orange !important;
+  color: white !important;
+
+  &:hover {
+    background-color: darken($cement-orange, 10%) !important;
+    border-color: darken($cement-orange, 10%) !important;
+  }
+}
+
+.btn-default,
+.btn-secondary {
+  background-color: $cement-gray-secondary !important;
+  border-color: $cement-gray-light !important;
+  color: $cement-gray-text !important;
+
+  &:hover {
+    background-color: $cement-gray-light !important;
+  }
+}
+
+// Links
+a {
+  color: $cement-orange;
+
+  &:hover {
+    color: lighten($cement-orange, 10%);
+  }
+}
+
+// Alerts
+.alert {
+  border-radius: $border-radius-md;
+
+  &.alert-info {
+    background-color: rgba(31, 214, 138, 0.1);
+    border-color: $cement-success;
+    color: $cement-success;
+  }
+
+  &.alert-warning {
+    background-color: rgba(255, 176, 32, 0.1);
+    border-color: $cement-warning;
+    color: $cement-warning;
+  }
+
+  &.alert-danger {
+    background-color: rgba(255, 77, 79, 0.1);
+    border-color: $cement-danger;
+    color: $cement-danger;
+  }
+}
+
+// Inputs
+input,
+textarea,
+select {
+  background-color: $cement-gray-secondary !important;
+  border: 1px solid $cement-gray-light !important;
+  color: $cement-gray-text !important;
+  border-radius: $border-radius-sm;
+
+  &:focus {
+    border-color: $cement-orange !important;
+    box-shadow: 0 0 0 3px rgba($cement-orange, 0.1);
+  }
+}
+
+// Remove default purple accent colors
+.badge-primary {
+  background-color: $cement-orange !important;
+}
+
+.text-primary {
+  color: $cement-orange !important;
+}
+
+.bg-primary {
+  background-color: $cement-orange !important;
+}
+
+// Progress bars
+.progress-bar {
+  background-color: $cement-orange !important;
+}
+
+// Remove Odoo branding purple
+.o_brand {
+  background-color: transparent !important;
+}

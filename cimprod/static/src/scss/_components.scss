@@ -1,0 +1,227 @@
+// CIMPROD Custom Components
+
+// KPI Card Component
+.o_cimprod_kpi_card {
+  background: rgba($cement-gray-medium, 0.7);
+  backdrop-filter: blur(12px);
+  border: 1px solid $cement-gray-light;
+  border-radius: $border-radius-md;
+  padding: $spacing-lg;
+  transition: all $transition-normal $easing-default;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: $shadow-lg;
+    border-color: $cement-orange;
+  }
+
+  .o_kpi_title {
+    font-size: 14px;
+    color: $cement-gray-text-secondary;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: $spacing-sm;
+    font-weight: 600;
+  }
+
+  .o_kpi_value {
+    font-size: 32px;
+    color: $cement-gray-text;
+    font-weight: 700;
+    font-family: $font-family-mono;
+    margin-bottom: $spacing-sm;
+  }
+
+  .o_kpi_subtext {
+    font-size: 12px;
+    color: $cement-gray-text-secondary;
+  }
+
+  &.o_kpi_success {
+    border-left: 4px solid $cement-success;
+  }
+
+  &.o_kpi_warning {
+    border-left: 4px solid $cement-warning;
+  }
+
+  &.o_kpi_danger {
+    border-left: 4px solid $cement-danger;
+  }
+}
+
+// Badge component
+.o_badge {
+  display: inline-block;
+  padding: $spacing-xs $spacing-sm;
+  border-radius: $border-radius-sm;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+
+  &.badge-success {
+    background-color: rgba($cement-success, 0.2);
+    color: $cement-success;
+    border: 1px solid $cement-success;
+  }
+
+  &.badge-warning {
+    background-color: rgba($cement-warning, 0.2);
+    color: $cement-warning;
+    border: 1px solid $cement-warning;
+  }
+
+  &.badge-danger {
+    background-color: rgba($cement-danger, 0.2);
+    color: $cement-danger;
+    border: 1px solid $cement-danger;
+  }
+
+  &.badge-info {
+    background-color: rgba($cement-orange, 0.2);
+    color: $cement-orange;
+    border: 1px solid $cement-orange;
+  }
+}
+
+// OEE Indicator
+.o_oee_indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: $spacing-sm;
+  padding: $spacing-sm $spacing-md;
+  border-radius: $border-radius-md;
+  background-color: rgba($cement-gray-medium, 0.5);
+  border: 1px solid $cement-gray-light;
+
+  .o_oee_bar {
+    flex: 1;
+    height: 6px;
+    background-color: $cement-gray-light;
+    border-radius: 3px;
+    overflow: hidden;
+
+    .o_oee_fill {
+      height: 100%;
+      background: linear-gradient(90deg, $cement-orange, $cement-success);
+      transition: width $transition-slow $easing-default;
+    }
+  }
+
+  .o_oee_value {
+    font-weight: 700;
+    color: $cement-gray-text;
+    font-family: $font-family-mono;
+    min-width: 45px;
+    text-align: right;
+  }
+}
+
+// Timeline component
+.o_timeline {
+  position: relative;
+  padding-left: $spacing-lg;
+
+  &::before {
+    content: '';
+    position: absolute;
+    left: $spacing-sm;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background-color: $cement-gray-light;
+  }
+
+  .o_timeline_item {
+    margin-bottom: $spacing-lg;
+    position: relative;
+
+    &::before {
+      content: '';
+      position: absolute;
+      left: calc(-#{$spacing-lg} + 4px);
+      top: 6px;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background-color: $cement-gray-light;
+      border: 2px solid $cement-gray-dark;
+    }
+
+    &.o_timeline_event {
+      &::before {
+        background-color: $cement-orange;
+        border-color: $cement-orange;
+      }
+    }
+
+    .o_timeline_content {
+      padding: $spacing-md;
+      background-color: rgba($cement-gray-medium, 0.5);
+      border: 1px solid $cement-gray-light;
+      border-radius: $border-radius-md;
+    }
+  }
+}
+
+// Stepper component
+.o_stepper {
+  display: flex;
+  align-items: center;
+  gap: $spacing-md;
+
+  .o_stepper_step {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: $spacing-sm;
+    flex: 1;
+    position: relative;
+
+    .o_step_number {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background-color: $cement-gray-light;
+      color: $cement-gray-text-secondary;
+      font-weight: 700;
+      border: 2px solid $cement-gray-light;
+      transition: all $transition-normal $easing-default;
+
+      &.o_step_active {
+        background-color: $cement-orange;
+        color: white;
+        border-color: $cement-orange;
+        box-shadow: 0 0 0 4px rgba($cement-orange, 0.1);
+      }
+
+      &.o_step_completed {
+        background-color: $cement-success;
+        border-color: $cement-success;
+        color: white;
+      }
+    }
+
+    .o_step_label {
+      font-size: 12px;
+      color: $cement-gray-text-secondary;
+      text-align: center;
+      font-weight: 500;
+    }
+
+    &:not(:last-child)::after {
+      content: '';
+      position: absolute;
+      top: 20px;
+      left: 50%;
+      width: 100%;
+      height: 2px;
+      background-color: $cement-gray-light;
+      z-index: -1;
+    }
+  }
+}

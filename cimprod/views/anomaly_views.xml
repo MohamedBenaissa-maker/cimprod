@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ═══════════════════════ cimprod.anomaly.score ═══════════════════════ -->
+
+    <record id="view_anomaly_score_tree" model="ir.ui.view">
+        <field name="name">cimprod.anomaly.score.tree</field>
+        <field name="model">cimprod.anomaly.score</field>
+        <field name="arch" type="xml">
+            <tree decoration-danger="risk == 'high'"
+                  decoration-warning="risk == 'medium'">
+                <field name="date"/>
+                <field name="equipment_id"/>
+                <field name="score" widget="progressbar"
+                       options="{'editable': false, 'max_value': 1.0}"/>
+                <field name="risk"/>
+                <field name="model_version"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_anomaly_score_form" model="ir.ui.view">
+        <field name="name">cimprod.anomaly.score.form</field>
+        <field name="model">cimprod.anomaly.score</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="date"/>
+                            <field name="equipment_id"/>
+                            <field name="score"/>
+                            <field name="risk"/>
+                            <field name="model_version"/>
+                        </group>
+                    </group>
+                    <field name="features_json" readonly="1"
+                           widget="text"
+                           string="Features (JSON explicabilité)"
+                           placeholder='{"mtbf": 120.0, "stop_count": 3, ...}'/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_anomaly_score_search" model="ir.ui.view">
+        <field name="name">cimprod.anomaly.score.search</field>
+        <field name="model">cimprod.anomaly.score</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="equipment_id"/>
+                <field name="date"/>
+                <filter name="high_risk" string="Risque Élevé"
+                        domain="[('risk', '=', 'high')]"/>
+                <filter name="medium_risk" string="Risque Moyen"
+                        domain="[('risk', '=', 'medium')]"/>
+                <filter name="last_7_days" string="7 Derniers Jours"
+                        domain="[('date', '>=', (context_today() + relativedelta(days=-7)).strftime('%Y-%m-%d'))]"/>
+                <separator/>
+                <group expand="0" string="Regrouper par">
+                    <filter name="group_by_equipment" string="Équipement"
+                            context="{'group_by': 'equipment_id'}"/>
+                    <filter name="group_by_risk" string="Niveau Risque"
+                            context="{'group_by': 'risk'}"/>
+                    <filter name="group_by_date" string="Date"
+                            context="{'group_by': 'date'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_anomaly_score" model="ir.actions.act_window">
+        <field name="name">Anomalies Prédictives</field>
+        <field name="res_model">cimprod.anomaly.score</field>
+        <field name="view_mode">tree,form</field>
+        <field name="search_view_id" ref="view_anomaly_score_search"/>
+        <field name="context">{'search_default_high_risk': 1}</field>
+    </record>
+
+    <menuitem id="menu_anomaly_score"
+              name="Anomalies Prédictives"
+              parent="menu_cimprod_analytics"
+              action="action_anomaly_score"
+              sequence="20"/>
+
+</odoo>

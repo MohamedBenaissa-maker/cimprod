@@ -1,0 +1,62 @@
+// CIMPROD Custom Theme
+// Dark industrial theme for cement production MES
+
+// Imports
+@import 'variables';
+@import 'reset_odoo';
+@import 'components';
+@import 'dashboard';
+
+// Core styles
+:root {
+  --color-primary: #{$color-accent};
+  --color-success: #{$color-success};
+  --color-warning: #{$color-warning};
+  --color-danger: #{$color-danger};
+}
+
+body {
+  background-color: $cement-gray-dark;
+  color: $cement-gray-text;
+  font-family: $font-family-primary;
+}
+
+// Glassmorphism effect (dashboard cards)
+.o_card_glass {
+  background: rgba($cement-gray-medium, 0.7);
+  backdrop-filter: blur(12px);
+  border: 1px solid $cement-gray-light;
+  border-radius: $border-radius-md;
+  padding: $spacing-md;
+}
+
+// KPI card styling
+.o_kpi_card {
+  @extend .o_card_glass;
+  transition: transform $transition-normal $easing-default;
+
+  &:hover {
+    transform: scale(1.02);
+  }
+}
+
+// Status indicators
+.o_badge_success {
+  background-color: $cement-success;
+  color: $cement-gray-dark;
+  font-weight: 600;
+  padding: $spacing-sm;
+  border-radius: $border-radius-md;
+}
+
+.o_badge_warning {
+  background-color: $cement-warning;
+  color: $cement-gray-dark;
+  font-weight: 600;
+}
+
+.o_badge_danger {
+  background-color: $cement-danger;
+  color: white;
+  font-weight: 600;
+}

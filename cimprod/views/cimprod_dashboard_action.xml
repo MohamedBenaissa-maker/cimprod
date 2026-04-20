@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ═══════════════════════ Vue d'Ensemble — Dashboard ═══════════════════════
+         Step 7: act_window showing today's registers (kanban) + equipment status.
+         Step 10: replaced by a real-time SSE client action.
+         ═══════════════════════════════════════════════════════════════════════ -->
+
+    <!-- Today's registers (kanban grouped by state) -->
+    <record id="action_dashboard_registers" model="ir.actions.act_window">
+        <field name="name">Tableau de Bord — Registres du Jour</field>
+        <field name="res_model">cimprod.shift.register</field>
+        <field name="view_mode">kanban,tree</field>
+        <field name="domain">[('date', '=', context_today().strftime('%Y-%m-%d'))]</field>
+        <field name="context">{'search_default_today': 1}</field>
+    </record>
+
+    <!-- Equipment status board -->
+    <record id="action_dashboard_equipment" model="ir.actions.act_window">
+        <field name="name">Tableau de Bord — État Équipements</field>
+        <field name="res_model">cimprod.production.equipment</field>
+        <field name="view_mode">tree,form</field>
+        <field name="context">{'search_default_running': 1}</field>
+    </record>
+
+    <!-- Dashboard menu items under Operations -->
+    <menuitem id="menu_dashboard_registers"
+              name="Vue du Jour"
+              parent="menu_cimprod_operations"
+              action="action_dashboard_registers"
+              sequence="5"/>
+
+    <menuitem id="menu_dashboard_equipment"
+              name="État Équipements"
+              parent="menu_cimprod_operations"
+              action="action_dashboard_equipment"
+              sequence="40"/>
+
+</odoo>

@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ═══════════════════════ cimprod.production.equipment ═══════════════════════ -->
+
+    <record id="view_equipment_tree" model="ir.ui.view">
+        <field name="name">cimprod.production.equipment.tree</field>
+        <field name="model">cimprod.production.equipment</field>
+        <field name="arch" type="xml">
+            <tree decoration-success="is_running" decoration-muted="not is_running">
+                <field name="tech_code"/>
+                <field name="name"/>
+                <field name="equipment_type"/>
+                <field name="zone_id"/>
+                <field name="nominal_rate_tph"/>
+                <field name="is_running"/>
+                <field name="current_product_id"/>
+                <field name="oee" widget="percentage"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_equipment_form" model="ir.ui.view">
+        <field name="name">cimprod.production.equipment.form</field>
+        <field name="model">cimprod.production.equipment</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_refresh_kpis"
+                            string="Recalculer KPIs"
+                            type="object"
+                            groups="cimprod.group_service_manager"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="tech_code" placeholder="BC1"/></h1>
+                        <h3><field name="name" placeholder="Broyeur Cru N°1"/></h3>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="equipment_type"/>
+                            <field name="zone_id"/>
+                            <field name="nominal_rate_tph"/>
+                            <field name="workcenter_id" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="is_running"/>
+                            <field name="current_product_id"/>
+                            <field name="oee" widget="percentage"/>
+                            <field name="mtbf_hours"/>
+                            <field name="mttr_hours"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Silos Alimentés">
+                            <field name="silo_ids">
+                                <tree>
+                                    <field name="code"/>
+                                    <field name="name"/>
+                                    <field name="product_id"/>
+                                    <field name="capacity_t"/>
+                                    <field name="current_stock_t"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids" widget="mail_followers"/>
+                    <field name="activity_ids" widget="mail_activity"/>
+                    <field name="message_ids" widget="mail_thread"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_equipment_search" model="ir.ui.view">
+        <field name="name">cimprod.production.equipment.search</field>
+        <field name="model">cimprod.production.equipment</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="tech_code"/>
+                <field name="name"/>
+                <field name="zone_id"/>
+                <filter name="running" string="En Marche" domain="[('is_running', '=', True)]"/>
+                <filter name="stopped" string="À l'Arrêt" domain="[('is_running', '=', False)]"/>
+                <separator/>
+                <filter name="kiln" string="Fours" domain="[('equipment_type', '=', 'kiln')]"/>
+                <filter name="ball_mill" string="Broyeurs Ciment" domain="[('equipment_type', '=', 'ball_mill')]"/>
+                <filter name="vrm" string="VRM" domain="[('equipment_type', '=', 'vrm')]"/>
+                <group expand="0" string="Regrouper par">
+                    <filter name="group_by_zone" string="Zone" context="{'group_by': 'zone_id'}"/>
+                    <filter name="group_by_type" string="Type" context="{'group_by': 'equipment_type'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_equipment" model="ir.actions.act_window">
+        <field name="name">Équipements</field>
+        <field name="res_model">cimprod.production.equipment</field>
+        <field name="view_mode">tree,form</field>
+        <field name="search_view_id" ref="view_equipment_search"/>
+    </record>
+
+    <menuitem id="menu_equipment"
+              name="Équipements"
+              parent="menu_cimprod_config"
+              action="action_equipment"
+              sequence="30"/>
+
+</odoo>
